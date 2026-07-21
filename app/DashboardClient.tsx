@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import MemberDashboard from "./MemberDashboard";
 
 type Role = "admin" | "librarian" | "user";
 
@@ -38,6 +39,7 @@ const roleData = {
 } as const;
 
 export default function DashboardClient({ accountRole, onSignOut }: { accountRole: Role; onSignOut: () => Promise<void> }) {
+  if (accountRole === "user") return <MemberDashboard onSignOut={onSignOut}/>;
   const [role] = useState<Role>(accountRole);
   const [query, setQuery] = useState("");
   const [notice, setNotice] = useState("");
