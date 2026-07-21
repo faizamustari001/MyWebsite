@@ -6,5 +6,5 @@ export const dynamic = "force-dynamic";
 
 export default async function Home() {
   const user = await getChatGPTUser();
-  return user ? <DashboardClient authenticatedUser={user} /> : <AuthLanding />;
+  return user ? <DashboardClient /> : <AuthLanding />;
 }

@@ -1,7 +1,6 @@
 "use client";
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
-import type { ChatGPTUser } from "./chatgpt-auth";
 
 type Role = "admin" | "librarian" | "user";
 
@@ -38,7 +37,7 @@ const roleData = {
   }
 } as const;
 
-export default function DashboardClient({ authenticatedUser }: { authenticatedUser: ChatGPTUser }) {
+export default function DashboardClient() {
   const [role, setRole] = useState<Role>("admin");
   const [accountRole, setAccountRole] = useState<Role | null>(null);
   const [authLoading, setAuthLoading] = useState(true);
@@ -70,7 +69,7 @@ export default function DashboardClient({ authenticatedUser }: { authenticatedUs
   }
 
   if (authLoading) return <div className="auth-page"><div className="auth-card loading-card"><span className="auth-logo">N</span><h1>Preparing your library...</h1><p>Loading your secure account.</p></div></div>;
-  if (!accountRole) return <div className="auth-page"><form className="auth-card signup-card" onSubmit={completeSignup}><span className="auth-logo">N</span><p className="auth-kicker">Create your Northstar profile</p><h1>Welcome, {authenticatedUser.displayName}.</h1><p>Your ChatGPT identity is verified. Choose the dashboard you need.</p><label>Verified email<input value={authenticatedUser.email} disabled /></label><fieldset><legend>Select account role</legend><div className="role-options">{(["admin", "librarian", "user"] as Role[]).map(item => <label key={item}><input type="radio" name="role" value={item} defaultChecked={item === "user"}/><span><strong>{roleData[item].label}</strong><small>{item === "admin" ? "Manage staff, branches, and settings" : item === "librarian" ? "Run circulation and catalog operations" : "Borrow, reserve, and discover books"}</small></span></label>)}</div></fieldset>{authError && <p className="auth-error">{authError}</p>}<button className="auth-submit" type="submit">Create account</button><a className="auth-link" href="/signout-with-chatgpt?return_to=/">Use a different account</a></form></div>;
+  if (!accountRole) return <div className="auth-page"><form className="auth-card signup-card" onSubmit={completeSignup}><span className="auth-logo">N</span><p className="auth-kicker">Create your Northstar profile</p><h1>Welcome to Northstar.</h1><p>Your identity is securely verified. Choose the dashboard you need.</p><fieldset><legend>Select account role</legend><div className="role-options">{(["admin", "librarian", "user"] as Role[]).map(item => <label key={item}><input type="radio" name="role" value={item} defaultChecked={item === "user"}/><span><strong>{roleData[item].label}</strong><small>{item === "admin" ? "Manage staff, branches, and settings" : item === "librarian" ? "Run circulation and catalog operations" : "Borrow, reserve, and discover books"}</small></span></label>)}</div></fieldset>{authError && <p className="auth-error">{authError}</p>}<button className="auth-submit" type="submit">Create account</button><a className="auth-link" href="/signout-with-chatgpt?return_to=/">Use a different account</a></form></div>;
 
   return <main className={`app-shell role-${role}`}>
     <aside className="sidebar">
@@ -80,7 +79,7 @@ export default function DashboardClient({ authenticatedUser }: { authenticatedUs
         {data.nav.map((item, index) => <button className={`nav-item ${index === 0 ? "active" : ""}`} key={item} onClick={() => notify(`${item} opened`)}><span>{["#", "+", "B", "C", "R", "S"][index]}</span>{item}</button>)}
       </nav>
       <div className="branch-card"><span className="branch-dot"/><div><strong>{role === "user" ? "Membership active" : "Central Branch"}</strong><small>{role === "user" ? "Valid through Dec 2026" : "Open until 8:00 PM"}</small></div></div>
-      <button className="profile" onClick={() => notify("Profile menu opened")}><span className="avatar">{authenticatedUser.displayName.slice(0,2).toUpperCase()}</span><span><strong>{authenticatedUser.displayName}</strong><small>{data.subtitle}</small></span><b>...</b></button>
+      <button className="profile" onClick={() => notify("Profile menu opened")}><span className="avatar">{data.initials}</span><span><strong>{data.label} account</strong><small>{data.subtitle}</small></span><b>...</b></button>
     </aside>
 
     <section className="workspace">
