@@ -2,94 +2,88 @@
 
 import { useMemo, useState } from "react";
 
-const loans = [
-  { member: "Maya Chen", initials: "MC", book: "The Midnight Library", id: "BK-10482", due: "Jul 24, 2026", status: "Due soon" },
-  { member: "Omar Rahman", initials: "OR", book: "Pachinko", id: "BK-08217", due: "Jul 29, 2026", status: "On time" },
-  { member: "Elena Silva", initials: "ES", book: "The Creative Act", id: "BK-11204", due: "Jul 19, 2026", status: "Overdue" },
-  { member: "Noah Williams", initials: "NW", book: "Tomorrow, and Tomorrow, and Tomorrow", id: "BK-09631", due: "Aug 02, 2026", status: "On time" },
-  { member: "Priya Nair", initials: "PN", book: "Braiding Sweetgrass", id: "BK-07548", due: "Aug 04, 2026", status: "On time" },
-];
+type Role = "admin" | "librarian" | "user";
 
-const popular = [
-  { rank: "01", title: "Orbital", author: "Samantha Harvey", loans: 42, tone: "navy" },
-  { rank: "02", title: "James", author: "Percival Everett", loans: 38, tone: "teal" },
-  { rank: "03", title: "The Women", author: "Kristin Hannah", loans: 34, tone: "ochre" },
-];
+const roleData = {
+  admin: {
+    label: "Admin", name: "Alex Rivera", initials: "AR", subtitle: "System administrator",
+    nav: ["Overview", "Staff & roles", "Branches", "Catalog", "Analytics", "System settings"],
+    title: "Library operations at a glance.", description: "Monitor people, branches, circulation, and system health.", action: "Add staff member",
+    metrics: [["Active members", "3,862", "+4.1% this month"], ["Total books", "18,420", "312 added this month"], ["Monthly circulation", "8,745", "+8.2% from June"], ["Outstanding fines", "$428", "37 overdue accounts"]],
+    panelTitle: "Branch performance", panelSub: "Circulation across all locations",
+    rows: [["Central Library", "1,284", "3,862", "98.4%"], ["Northside Branch", "874", "2,145", "96.8%"], ["Riverside Branch", "642", "1,724", "94.2%"], ["Mobile Library", "286", "947", "91.7%"]],
+    headers: ["Branch", "Active loans", "Members", "Availability"],
+    sideTitle: "System activity", sideItems: [["New librarian account", "Nadia Islam - 12 min ago"], ["Catalog import complete", "248 records - 1 hr ago"], ["Monthly backup", "Completed successfully"], ["Permission update", "Central Branch - 3 hrs ago"]]
+  },
+  librarian: {
+    label: "Librarian", name: "Nadia Islam", initials: "NI", subtitle: "Central Branch librarian",
+    nav: ["Overview", "Circulation", "Catalog", "Members", "Reservations", "Fines"],
+    title: "Good afternoon, Nadia.", description: "Here is today's circulation activity at Central Branch.", action: "New checkout",
+    metrics: [["Checked out today", "124", "+18 from yesterday"], ["Returns today", "96", "28 still expected"], ["Reservations", "42", "11 ready for pickup"], ["Overdue books", "37", "12 reminders pending"]],
+    panelTitle: "Recent loans", panelSub: "Latest checkouts and returns",
+    rows: [["Maya Chen", "The Midnight Library", "Jul 24, 2026", "Due soon"], ["Omar Rahman", "Pachinko", "Jul 29, 2026", "On time"], ["Elena Silva", "The Creative Act", "Jul 19, 2026", "Overdue"], ["Noah Williams", "Tomorrow, and Tomorrow", "Aug 02, 2026", "On time"]],
+    headers: ["Member", "Book", "Due date", "Status"],
+    sideTitle: "Today's tasks", sideItems: [["Process reserved books", "11 items ready"], ["Review overdue accounts", "7 require attention"], ["Catalog new arrivals", "24 books waiting"], ["Shelf audit: Fiction A-F", "Due before 5:00 PM"]]
+  },
+  user: {
+    label: "Member", name: "Maya Chen", initials: "MC", subtitle: "Library member",
+    nav: ["My library", "Discover", "My books", "Reservations", "Reading history", "Account"],
+    title: "Welcome back, Maya.", description: "Continue reading, explore new books, and manage your loans.", action: "Browse catalog",
+    metrics: [["Books borrowed", "4", "2 due this week"], ["Reservations", "2", "1 ready for pickup"], ["Reading goal", "18 / 24", "6 books to go"], ["Reward points", "1,240", "Silver member"]],
+    panelTitle: "My borrowed books", panelSub: "Track due dates and renew eligible loans",
+    rows: [["The Midnight Library", "Matt Haig", "Jul 24, 2026", "Renew"], ["Pachinko", "Min Jin Lee", "Jul 29, 2026", "Renew"], ["Braiding Sweetgrass", "Robin Wall Kimmerer", "Aug 04, 2026", "Renew"], ["The Creative Act", "Rick Rubin", "Jul 19, 2026", "Overdue"]],
+    headers: ["Book", "Author", "Due date", "Action"],
+    sideTitle: "Recommended for you", sideItems: [["Orbital", "Samantha Harvey"], ["James", "Percival Everett"], ["The Women", "Kristin Hannah"], ["Small Things Like These", "Claire Keegan"]]
+  }
+} as const;
 
 export default function Home() {
+  const [role, setRole] = useState<Role>("admin");
   const [query, setQuery] = useState("");
-  const [filter, setFilter] = useState("All loans");
   const [notice, setNotice] = useState("");
+  const data = roleData[role];
+  const rows = useMemo(() => data.rows.filter(row => row.join(" ").toLowerCase().includes(query.toLowerCase())), [data.rows, query]);
 
-  const filtered = useMemo(() => loans.filter((loan) => {
-    const matchesQuery = `${loan.member} ${loan.book} ${loan.id}`.toLowerCase().includes(query.toLowerCase());
-    const matchesFilter = filter === "All loans" || (filter === "Overdue" ? loan.status === "Overdue" : loan.status !== "Overdue");
-    return matchesQuery && matchesFilter;
-  }), [query, filter]);
+  function notify(message: string) { setNotice(message); window.setTimeout(() => setNotice(""), 2400); }
+  function changeRole(next: Role) { setRole(next); setQuery(""); notify(`${roleData[next].label} dashboard opened`); }
 
-  function showNotice(message: string) {
-    setNotice(message);
-    window.setTimeout(() => setNotice(""), 2600);
-  }
+  return <main className={`app-shell role-${role}`}>
+    <aside className="sidebar">
+      <div className="brand"><span className="brand-mark">N</span><span>Northstar<br/><small>Library</small></span></div>
+      <nav aria-label={`${data.label} navigation`}>
+        <p className="nav-label">{data.label} workspace</p>
+        {data.nav.map((item, index) => <button className={`nav-item ${index === 0 ? "active" : ""}`} key={item} onClick={() => notify(`${item} opened`)}><span>{["#", "+", "B", "C", "R", "S"][index]}</span>{item}</button>)}
+      </nav>
+      <div className="branch-card"><span className="branch-dot"/><div><strong>{role === "user" ? "Membership active" : "Central Branch"}</strong><small>{role === "user" ? "Valid through Dec 2026" : "Open until 8:00 PM"}</small></div></div>
+      <button className="profile" onClick={() => notify("Profile menu opened")}><span className="avatar">{data.initials}</span><span><strong>{data.name}</strong><small>{data.subtitle}</small></span><b>...</b></button>
+    </aside>
 
-  return (
-    <main className="app-shell">
-      <aside className="sidebar">
-        <div className="brand"><span className="brand-mark">N</span><span>Northstar<br /><small>Library</small></span></div>
-        <nav aria-label="Primary navigation">
-          <p className="nav-label">Workspace</p>
-          {[["▦", "Overview"], ["▱", "Catalog"], ["⇄", "Circulation"], ["♙", "Members"]].map(([icon, label], index) => (
-            <button className={`nav-item ${index === 0 ? "active" : ""}`} key={label} onClick={() => showNotice(`${label} view selected`)}><span>{icon}</span>{label}</button>
-          ))}
-          <p className="nav-label section-label">Manage</p>
-          {[["▤", "Reservations"], ["◷", "Reports"], ["⚙", "Settings"]].map(([icon, label]) => (
-            <button className="nav-item" key={label} onClick={() => showNotice(`${label} view selected`)}><span>{icon}</span>{label}</button>
-          ))}
-        </nav>
-        <div className="branch-card">
-          <span className="branch-dot" />
-          <div><strong>Central Branch</strong><small>Open until 8:00 PM</small></div>
+    <section className="workspace">
+      <header className="topbar">
+        <label className="search"><span>Q</span><input value={query} onChange={e => setQuery(e.target.value)} placeholder={role === "user" ? "Search books, authors, or genres" : "Search books, members, or records"} aria-label="Search dashboard"/><kbd>Ctrl K</kbd></label>
+        <div className="role-switcher" aria-label="Dashboard role preview">
+          {(["admin", "librarian", "user"] as Role[]).map(item => <button key={item} className={role === item ? "selected" : ""} onClick={() => changeRole(item)}>{roleData[item].label}</button>)}
         </div>
-        <button className="profile" onClick={() => showNotice("Profile menu opened")}><span className="avatar">AR</span><span><strong>Alex Rivera</strong><small>Library manager</small></span><b>•••</b></button>
-      </aside>
+        <div className="top-actions"><button aria-label="Notifications" onClick={() => notify("You have 3 new notifications")}>!</button><button className="primary-btn" onClick={() => notify(`${data.action} started`)}>+ {data.action}</button></div>
+      </header>
 
-      <section className="workspace">
-        <header className="topbar">
-          <label className="search"><span>⌕</span><input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search books, members, or ISBN" aria-label="Search library" /><kbd>⌘ K</kbd></label>
-          <div className="top-actions"><button aria-label="Notifications" onClick={() => showNotice("You have 3 new notifications")}>♢<i /></button><button className="primary-btn" onClick={() => showNotice("New checkout started")}>＋ New checkout</button></div>
-        </header>
+      <div className="content">
+        <div className="role-banner"><span>{data.label} dashboard</span><small>Role preview mode</small></div>
+        <div className="welcome"><div><p className="eyebrow">Tuesday, July 21</p><h1>{data.title}</h1><p>{data.description}</p></div><button className="ghost-btn" onClick={() => notify(role === "user" ? "Library card opened" : "Report exported")}>{role === "user" ? "View library card" : "Export report"}</button></div>
 
-        <div className="content">
-          <div className="welcome"><div><p className="eyebrow">Tuesday, July 21</p><h1>Good afternoon, Alex.</h1><p>Here’s what’s happening across your library today.</p></div><button className="ghost-btn" onClick={() => showNotice("Report downloaded")}>⇩ Export report</button></div>
+        <section className="metrics" aria-label={`${data.label} statistics`}>{data.metrics.map((metric, index) => <article key={metric[0]}><div className="metric-top"><span className={`metric-icon ${["teal","blue","amber","red"][index]}`}>{["A","B","C","D"][index]}</span><span className={`trend ${index === 3 ? "down" : "up"}`}>{metric[2]}</span></div><p>{metric[0]}</p><strong>{metric[1]}</strong></article>)}</section>
 
-          <section className="metrics" aria-label="Library statistics">
-            <article><div className="metric-top"><span className="metric-icon teal">▥</span><span className="trend up">↗ 8.2%</span></div><p>Books on loan</p><strong>1,284</strong><small>of 18,420 total books</small></article>
-            <article><div className="metric-top"><span className="metric-icon blue">♙</span><span className="trend up">↗ 4.1%</span></div><p>Active members</p><strong>3,862</strong><small>156 joined this month</small></article>
-            <article><div className="metric-top"><span className="metric-icon amber">◷</span><span className="trend neutral">24 today</span></div><p>Due this week</p><strong>184</strong><small>12 reminders pending</small></article>
-            <article><div className="metric-top"><span className="metric-icon red">!</span><span className="trend down">↓ 2.3%</span></div><p>Overdue</p><strong>37</strong><small>$428.50 in outstanding fees</small></article>
+        <div className="dashboard-grid">
+          <section className="panel loans-panel"><div className="panel-header"><div><h2>{data.panelTitle}</h2><p>{data.panelSub}</p></div><button onClick={() => notify("Full list opened")}>View all -&gt;</button></div>
+            <div className="table-wrap"><table><thead><tr>{data.headers.map(header => <th key={header}>{header}</th>)}</tr></thead><tbody>{rows.map((row, rowIndex) => <tr key={row[0]}>{row.map((cell, index) => <td key={index}>{index === 0 ? <><span className="member-avatar">{String(rowIndex + 1).padStart(2,"0")}</span><strong>{cell}</strong></> : index === 3 ? <button className={`status ${cell === "Overdue" ? "overdue" : cell === "Due soon" ? "due-soon" : "on-time"}`} onClick={() => notify(`${cell} action selected`)}>{cell}</button> : <strong>{cell}</strong>}</td>)}</tr>)}{!rows.length && <tr><td colSpan={4} className="empty">No matching records found.</td></tr>}</tbody></table></div>
           </section>
 
-          <div className="dashboard-grid">
-            <section className="panel loans-panel">
-              <div className="panel-header"><div><h2>Recent loans</h2><p>Latest circulation activity</p></div><button onClick={() => showNotice("Showing all circulation records")}>View all →</button></div>
-              <div className="filter-row">{["All loans", "Current", "Overdue"].map(item => <button key={item} className={filter === item ? "selected" : ""} onClick={() => setFilter(item)}>{item}</button>)}</div>
-              <div className="table-wrap"><table><thead><tr><th>Member</th><th>Book</th><th>Due date</th><th>Status</th><th /></tr></thead><tbody>
-                {filtered.map(loan => <tr key={loan.id}><td><span className="member-avatar">{loan.initials}</span><strong>{loan.member}</strong></td><td><strong>{loan.book}</strong><small>{loan.id}</small></td><td>{loan.due}</td><td><span className={`status ${loan.status.toLowerCase().replace(" ", "-")}`}>{loan.status}</span></td><td><button aria-label={`Open ${loan.member}'s loan`} onClick={() => showNotice(`${loan.book} record opened`)}>•••</button></td></tr>)}
-                {!filtered.length && <tr><td colSpan={5} className="empty">No loans match your search.</td></tr>}
-              </tbody></table></div>
-            </section>
-
-            <aside className="right-column">
-              <section className="panel popular-panel"><div className="panel-header"><div><h2>Popular this month</h2><p>Most borrowed titles</p></div></div>
-                <div className="popular-list">{popular.map(book => <button key={book.rank} onClick={() => showNotice(`${book.title} opened`)}><span className="rank">{book.rank}</span><span className={`book-cover ${book.tone}`}>{book.title.split(" ").map(w => w[0]).join("").slice(0,2)}</span><span className="book-info"><strong>{book.title}</strong><small>{book.author}</small><em>{book.loans} loans</em></span><b>›</b></button>)}</div>
-                <button className="full-link" onClick={() => showNotice("Catalog opened")}>Explore catalog →</button>
-              </section>
-              <section className="quick-card"><div><span>⌁</span><p>Quick action</p><h3>Scan a book to check out</h3><button onClick={() => showNotice("Scanner is ready")}>Open scanner →</button></div><span className="decorative-book">N</span></section>
-            </aside>
-          </div>
+          <aside className="right-column"><section className="panel activity-panel"><div className="panel-header"><div><h2>{data.sideTitle}</h2><p>{role === "admin" ? "Latest changes across the system" : role === "librarian" ? "Priority work for your shift" : "Picked from your reading history"}</p></div></div><div className="activity-list">{data.sideItems.map((item,index) => <button key={item[0]} onClick={() => notify(`${item[0]} opened`)}><span>{String(index + 1).padStart(2,"0")}</span><div><strong>{item[0]}</strong><small>{item[1]}</small></div><b>&gt;</b></button>)}</div></section>
+            <section className="quick-card"><div><span>N</span><p>Quick action</p><h3>{role === "admin" ? "Review monthly performance" : role === "librarian" ? "Scan a book to check out" : "Find your next great read"}</h3><button onClick={() => notify("Quick action opened")}>Get started -&gt;</button></div><span className="decorative-book">N</span></section>
+          </aside>
         </div>
-      </section>
-      {notice && <div className="toast" role="status">✓ {notice}</div>}
-    </main>
-  );
+      </div>
+    </section>
+    {notice && <div className="toast" role="status">Done: {notice}</div>}
+  </main>;
 }
