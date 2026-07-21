@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import MemberDashboard from "./MemberDashboard";
 import AdminDashboard from "./AdminDashboard";
+import LibrarianDashboard from "./LibrarianDashboard";
 
 type Role = "admin" | "librarian" | "user";
 
@@ -42,6 +43,7 @@ const roleData = {
 export default function DashboardClient({ accountRole, onSignOut }: { accountRole: Role; onSignOut: () => Promise<void> }) {
   if (accountRole === "user") return <MemberDashboard onSignOut={onSignOut}/>;
   if (accountRole === "admin") return <AdminDashboard onSignOut={onSignOut}/>;
+  if (accountRole === "librarian") return <LibrarianDashboard onSignOut={onSignOut}/>;
   return <StaticDashboard accountRole={accountRole} onSignOut={onSignOut}/>;
 }
 
