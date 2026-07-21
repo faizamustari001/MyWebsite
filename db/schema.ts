@@ -1,4 +1,9 @@
-// Intentionally empty by default.
-// Add Drizzle tables here when the site actually needs a database.
-// See examples/d1/db/schema.ts for an opt-in example.
-export {};
+import { sqliteTable, text, integer } from "drizzle-orm/sqlite-core";
+
+export const profiles = sqliteTable("profiles", {
+  email: text("email").primaryKey(),
+  displayName: text("display_name").notNull(),
+  role: text("role", { enum: ["admin", "librarian", "user"] }).notNull(),
+  createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+  updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+});
