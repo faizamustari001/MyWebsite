@@ -1,6 +1,0 @@
-import { chatGPTSignInPath } from "./chatgpt-auth";
-
-export default function AuthLanding() {
-  const signIn = chatGPTSignInPath("/");
-  return <main className="auth-page landing-page"><section className="auth-hero"><div className="auth-brand"><span className="auth-logo">N</span><span>Northstar Library</span></div><p className="auth-kicker">One library. Three focused workspaces.</p><h1>Everything your library needs, in one thoughtful place.</h1><p className="auth-copy">Secure dashboards for administrators, librarians, and members—designed around the work each person needs to do.</p><div className="auth-actions"><a className="auth-submit" href={signIn}>Sign in securely</a><a className="auth-secondary" href={signIn}>Create account</a></div><p className="secure-note">Your personal name and email are never displayed publicly.</p></section><section className="auth-role-preview">{[["Admin","Manage people, branches, reports, and system access."],["Librarian","Handle circulation, cataloging, members, and daily tasks."],["Member","Borrow, reserve, renew, and discover your next book."]].map((item,index) => <article key={item[0]}><span>0{index+1}</span><h2>{item[0]}</h2><p>{item[1]}</p></article>)}</section></main>;
-}

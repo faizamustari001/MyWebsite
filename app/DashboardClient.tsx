@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 
 type Role = "admin" | "librarian" | "user";
 
@@ -37,39 +37,14 @@ const roleData = {
   }
 } as const;
 
-export default function DashboardClient() {
-  const [role, setRole] = useState<Role>("admin");
-  const [accountRole, setAccountRole] = useState<Role | null>(null);
-  const [authLoading, setAuthLoading] = useState(true);
-  const [authError, setAuthError] = useState("");
+export default function DashboardClient({ accountRole, onSignOut }: { accountRole: Role; onSignOut: () => Promise<void> }) {
+  const [role] = useState<Role>(accountRole);
   const [query, setQuery] = useState("");
   const [notice, setNotice] = useState("");
   const data = roleData[role];
   const rows = useMemo(() => data.rows.filter(row => row.join(" ").toLowerCase().includes(query.toLowerCase())), [data.rows, query]);
 
   function notify(message: string) { setNotice(message); window.setTimeout(() => setNotice(""), 2400); }
-
-  useEffect(() => {
-    fetch("/api/profile").then(async response => {
-      if (!response.ok) throw new Error("Unable to load your account.");
-      return response.json() as Promise<{ profile: { role: Role } | null }>;
-    }).then(({ profile }) => {
-      if (profile) { setAccountRole(profile.role); setRole(profile.role); }
-    }).catch(error => setAuthError(error.message)).finally(() => setAuthLoading(false));
-  }, []);
-
-  async function completeSignup(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault(); setAuthError(""); setAuthLoading(true);
-    const form = new FormData(event.currentTarget);
-    const selectedRole = form.get("role") as Role;
-    const response = await fetch("/api/profile", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ role: selectedRole }) });
-    if (response.ok) { setAccountRole(selectedRole); setRole(selectedRole); notify("Your Northstar account is ready"); }
-    else { const result = await response.json().catch(() => ({ error: "Signup failed." })); setAuthError(result.error); }
-    setAuthLoading(false);
-  }
-
-  if (authLoading) return <div className="auth-page"><div className="auth-card loading-card"><span className="auth-logo">N</span><h1>Preparing your library...</h1><p>Loading your secure account.</p></div></div>;
-  if (!accountRole) return <div className="auth-page"><form className="auth-card signup-card" onSubmit={completeSignup}><span className="auth-logo">N</span><p className="auth-kicker">Create your Northstar profile</p><h1>Welcome to Northstar.</h1><p>Your identity is securely verified. Choose the dashboard you need.</p><fieldset><legend>Select account role</legend><div className="role-options">{(["admin", "librarian", "user"] as Role[]).map(item => <label key={item}><input type="radio" name="role" value={item} defaultChecked={item === "user"}/><span><strong>{roleData[item].label}</strong><small>{item === "admin" ? "Manage staff, branches, and settings" : item === "librarian" ? "Run circulation and catalog operations" : "Borrow, reserve, and discover books"}</small></span></label>)}</div></fieldset>{authError && <p className="auth-error">{authError}</p>}<button className="auth-submit" type="submit">Create account</button><a className="auth-link" href="/signout-with-chatgpt?return_to=/">Use a different account</a></form></div>;
 
   return <main className={`app-shell role-${role}`}>
     <aside className="sidebar">
@@ -86,7 +61,7 @@ export default function DashboardClient() {
       <header className="topbar">
         <label className="search"><span>Q</span><input value={query} onChange={e => setQuery(e.target.value)} placeholder={role === "user" ? "Search books, authors, or genres" : "Search books, members, or records"} aria-label="Search dashboard"/><kbd>Ctrl K</kbd></label>
         <div className="role-switcher" aria-label="Dashboard role"><button className="selected">{roleData[accountRole].label}</button></div>
-        <div className="top-actions"><button aria-label="Notifications" onClick={() => notify("You have 3 new notifications")}>!</button><button className="primary-btn" onClick={() => notify(`${data.action} started`)}>+ {data.action}</button><a className="signout-btn" href="/signout-with-chatgpt?return_to=/">Sign out</a></div>
+        <div className="top-actions"><button aria-label="Notifications" onClick={() => notify("You have 3 new notifications")}>!</button><button className="primary-btn" onClick={() => notify(`${data.action} started`)}>+ {data.action}</button><button className="signout-btn" onClick={onSignOut}>Sign out</button></div>
       </header>
 
       <div className="content">
