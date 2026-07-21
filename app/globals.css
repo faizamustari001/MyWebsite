@@ -36,6 +36,7 @@ kbd { border:1px solid #d8d4ca; border-radius:5px; padding:3px 6px; background:#
 .top-actions>button:first-child { width:40px; height:40px; border:1px solid var(--border); border-radius:9px; background:#fff; position:relative; color:var(--ink); }
 .member-top-actions>button:first-child { width:auto; height:auto; border:0; background:var(--teal); color:#fff; position:static; }
 .member-top-actions .signout-btn { width:auto; height:auto; border:0; background:transparent; color:#65747b; position:static; padding:10px 6px; white-space:nowrap; }
+.member-workspace { min-height:100vh; }.member-content { padding-top:22px; }.member-search { display:block; margin-bottom:15px; }.member-search input { width:min(560px,100%); border:1px solid var(--border); border-radius:9px; padding:12px 14px; background:var(--paper); outline:0; }.backend-message button { border:0; background:transparent; color:inherit; text-decoration:underline; font-weight:800; padding:0; }
 .top-actions i { position:absolute; width:6px; height:6px; border-radius:50%; background:#cb5d52; top:8px; right:8px; }
 .primary-btn { border:0; border-radius:8px; background:var(--teal); color:#fff; padding:11px 17px; font-size:12px; font-weight:700; box-shadow:0 3px 8px rgba(44,122,120,.2); }
 .content { padding:32px 36px 45px; max-width:1500px; margin:auto; }
