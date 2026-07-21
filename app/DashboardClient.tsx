@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import MemberDashboard from "./MemberDashboard";
+import AdminDashboard from "./AdminDashboard";
 
 type Role = "admin" | "librarian" | "user";
 
@@ -40,6 +41,11 @@ const roleData = {
 
 export default function DashboardClient({ accountRole, onSignOut }: { accountRole: Role; onSignOut: () => Promise<void> }) {
   if (accountRole === "user") return <MemberDashboard onSignOut={onSignOut}/>;
+  if (accountRole === "admin") return <AdminDashboard onSignOut={onSignOut}/>;
+  return <StaticDashboard accountRole={accountRole} onSignOut={onSignOut}/>;
+}
+
+function StaticDashboard({ accountRole, onSignOut }: { accountRole: Role; onSignOut: () => Promise<void> }) {
   const [role] = useState<Role>(accountRole);
   const [query, setQuery] = useState("");
   const [notice, setNotice] = useState("");
